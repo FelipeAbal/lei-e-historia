@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const Footer: React.FC = () => {
-  const today = new Date();
-  const accessDate = today.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  // A data de acesso depende do dia da visita, não do dia do build:
+  // é calculada no navegador, depois da hidratação.
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => setToday(new Date()), []);
+  const accessDate = today ? today.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
   const citation = `ABAL, Felipe Cittolin. Lei e História. Disponível em: leiehistoria.com.br. Acesso em: ${accessDate}.`;
 
   return (
@@ -26,7 +29,7 @@ const Footer: React.FC = () => {
         </p>
       </div>
       <div className="text-center mt-6 text-xs text-gray-400 font-sans">
-        &copy; {new Date().getFullYear()} Lei e História. Digital Humanities Project.
+        &copy; {today ? today.getFullYear() : ""} Lei e História. Digital Humanities Project.
       </div>
     </footer>
   );

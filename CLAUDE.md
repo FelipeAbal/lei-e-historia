@@ -13,10 +13,11 @@ Repositório digital de fontes primárias da história do direito. O objetivo é
 
 - **Framework:** React 19 + TypeScript
 - **Bundler:** Vite 6
-- **Roteamento:** React Router DOM 7 (BrowserRouter, com fallback SPA via `public/_redirects` no Netlify — URLs limpas tipo `/document/xii-tabuas`, sem `#`, para indexação no Google)
+- **Roteamento:** React Router DOM 7 (BrowserRouter no cliente, StaticRouter no pré-render; URLs limpas tipo `/document/xii-tabuas`, sem `#`)
 - **Estilização:** Tailwind CSS via CDN (configurado inline no `index.html`, NÃO via PostCSS)
 - **Ícones:** Lucide React
-- **Deploy:** Netlify (build: `vite build`, output: `dist/`)
+- **Deploy:** Netlify (build: `npm run build`, fixado em `netlify.toml`; output: `dist/`)
+- **Pré-render estático:** cada rota sai como HTML completo no build (ver seção "Pré-render e SEO")
 - **Sem backend.** Todos os dados são arquivos .ts estáticos importados no bundle.
 
 ---
@@ -109,6 +110,18 @@ Repositório digital de fontes primárias da história do direito. O objetivo é
 | `/colecao/:id` | `CollectionHub` | Hub de uma coleção com seus documentos filhos |
 | `/sobre` | `About` | Página institucional |
 | `/contato` | `Contact` | Página de contato |
+| `*` | `NotFound` | Página 404 (também usada para id inexistente) |
+
+---
+
+## Pré-render e SEO
+
+- **Fonte única de rotas:** `seo/routes.ts`, derivada de `data/documents.ts` e `data/collections.ts`. Ela alimenta o sitemap, o pré-render e o `<head>` no cliente. Documento ou coleção novo entra nos três automaticamente; não editar `public/sitemap.xml` à mão.
+- **Build:** `npm run build` = gera o sitemap, `vite build` (cliente), `vite build --ssr entry-server.tsx` e `scripts/prerender.mjs`, que grava `dist/index.html`, `dist/<rota>.html` e `dist/404.html`.
+- **Head por rota:** `<title>` no formato "<título> - Lei & História" (títulos repetidos recebem a coleção e o início do subtítulo), description, canonical sem barra final e og:*. O `index.html` tem os marcadores `<!--app-head-->` e `<!--app-html-->`; não removê-los.
+- **Hidratação:** o cliente usa `hydrateRoot`. Nada que dependa do navegador ou da data atual pode ser calculado durante o render: usar `useEffect` (exemplo: a data de acesso no `Footer`).
+- **Netlify:** não há regra `/* /index.html 200` em `public/_redirects`; endereço sem arquivo recebe `404.html` com status 404.
+- **Verificação:** `npm run verify` (build + servidor local) ou `npm run verify -- <URL>` contra um site publicado. Deve terminar com "115 de 115" (ou o total atual do sitemap).
 
 ---
 

@@ -1,14 +1,14 @@
+// Gera public/sitemap.xml a partir da mesma fonte de rotas do pré-render (seo/routes.ts).
 import { build } from 'esbuild';
 import { writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const SITE_URL = 'https://leiehistoria.com.br';
 const ROOT = path.resolve(import.meta.dirname, '..');
 
-async function loadData() {
+async function loadRoutes() {
   const tmpDir = await mkdtemp(path.join(tmpdir(), 'sitemap-'));
-  const outfile = path.join(tmpDir, 'data.mjs');
+  const outfile = path.join(tmpDir, 'routes.mjs');
 
   await build({
     entryPoints: [path.join(ROOT, 'scripts/_sitemap-entry.ts')],
@@ -16,6 +16,7 @@ async function loadData() {
     format: 'esm',
     platform: 'node',
     outfile,
+    logLevel: 'error',
   });
 
   const mod = await import(`file://${outfile}`);
@@ -24,19 +25,12 @@ async function loadData() {
 }
 
 function xmlUrl(loc, priority) {
-  return `  <url>\n    <loc>${SITE_URL}${loc}</loc>\n    <priority>${priority}</priority>\n  </url>`;
+  return `  <url>\n    <loc>${loc}</loc>\n    <priority>${priority}</priority>\n  </url>`;
 }
 
 async function main() {
-  const { documents, collections } = await loadData();
-
-  const entries = [
-    xmlUrl('/', '1.0'),
-    xmlUrl('/sobre', '0.5'),
-    xmlUrl('/contato', '0.5'),
-    ...collections.map((c) => xmlUrl(`/colecao/${c.id}`, '0.8')),
-    ...documents.map((d) => xmlUrl(`/document/${d.id}`, '0.7')),
-  ];
+  const { getAllRoutes } = await loadRoutes();
+  const entries = getAllRoutes().map((r) => xmlUrl(r.canonical, r.priority));
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`;
 

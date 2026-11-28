@@ -1,1 +1,3 @@
-/*   /index.html   200
+# Sem regra genérica "/* /index.html 200":
+# cada rota do acervo tem seu HTML pré-renderizado em dist/ (ver scripts/prerender.mjs)
+# e endereços inexistentes recebem dist/404.html com status 404.
