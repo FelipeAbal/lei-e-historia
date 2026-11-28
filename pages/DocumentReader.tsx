@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Navigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
+import NotFound from './NotFound';
 import { documents } from '../data/documents';
 import { collections } from '../data/collections';
 import { ArrowLeft, BookOpen, Menu, X } from 'lucide-react';
@@ -15,7 +16,7 @@ const DocumentReader: React.FC = () => {
   }, [id]);
 
   if (!docData) {
-    return <Navigate to="/" replace />;
+    return <NotFound />;
   }
 
   const scrollToSection = (sectionId: string) => {

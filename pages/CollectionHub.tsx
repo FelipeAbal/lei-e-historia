@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Navigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
+import NotFound from './NotFound';
 import { ArrowLeft, BookOpen, Menu, X } from 'lucide-react';
 import { collections } from '../data/collections';
 import { documents } from '../data/documents';
@@ -22,7 +23,7 @@ const CollectionHub: React.FC = () => {
   }, [id]);
 
   if (!collection) {
-    return <Navigate to="/" replace />;
+    return <NotFound />;
   }
 
   // Resolve children: can be documents or sub-collections
